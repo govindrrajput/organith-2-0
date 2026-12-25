@@ -15,10 +15,48 @@ from .models import EmailLog
 logger = logging.getLogger(__name__)
 
 
+def _parse_sender(raw_from: str):
+    """Parse 'Organith <email@domain.com>' into (name, email)."""
+    if "<" in raw_from and ">" in raw_from:
+        name = raw_from.split("<", 1)[0].strip().strip('"') or "Organith"
+        email = raw_from.split("<", 1)[1].split(">", 1)[0].strip()
+        return name, email
+    return "Organith", raw_from.strip()
+
+
 def _deliver_email(log_id, recipient, subject, html_body, text_body, event_type):
     try:
+        brevo_key = getattr(settings, "BREVO_API_KEY", "").strip()
         resend_key = getattr(settings, "RESEND_API_KEY", "").strip()
-        if resend_key:
+        if brevo_key:
+            sender_name, sender_email = _parse_sender(settings.DEFAULT_FROM_EMAIL)
+            payload = json.dumps(
+                {
+                    "sender": {"name": sender_name, "email": sender_email},
+                    "to": [{"email": recipient}],
+                    "subject": subject,
+                    "htmlContent": html_body,
+                    "textContent": text_body,
+                }
+            ).encode("utf-8")
+            req = urllib.request.Request(
+                "https://api.brevo.com/v3/smtp/email",
+                data=payload,
+                headers={
+                    "api-key": brevo_key,
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "User-Agent": "OrganithStore/1.0",
+                },
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=10) as resp:
+                    resp.read()
+            except urllib.error.HTTPError as http_err:
+                body = http_err.read().decode("utf-8", errors="replace")[:300]
+                raise RuntimeError(f"Brevo HTTP {http_err.code}: {body}") from http_err
+        elif resend_key:
             payload = json.dumps(
                 {
                     "from": settings.DEFAULT_FROM_EMAIL,
