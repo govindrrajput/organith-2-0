@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+  <body style="margin:0;padding:24px;background:#F8F6F1;font-family:'Helvetica Neue',Arial,sans-serif;color:#1C1F1D;">
+    <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #E6ECE8;border-radius:16px;padding:32px;">
+      <div style="font-size:22px;font-weight:700;letter-spacing:0.08em;color:#153328;margin-bottom:16px;">ORGANITH</div>
+      <h1 style="font-size:22px;margin:0 0 8px;color:#153328;">Thank you for your order, {{ order.customer_name }}!</h1>
+      <p style="font-size:14px;color:#5A625D;margin:0 0 20px;">
+        Order ID: <strong>{{ order.order_number }}</strong> • Payment: {{ order.payment_method }} ({{ order.payment_status }})
+      </p>
+      <table style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:14px;">
+        <thead>
+          <tr style="border-bottom:1px solid #E6ECE8;text-align:left;color:#5A625D;">
+            <th style="padding:8px 0;">Item</th>
+            <th style="padding:8px 0;text-align:center;">Qty</th>
+            <th style="padding:8px 0;text-align:right;">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr style="border-bottom:1px solid #F2EDE3;">
+            <td style="padding:10px 0;">{{ item.product_name }} <span style="color:#7E8681;">({{ item.variant_name }})</span></td>
+            <td style="padding:10px 0;text-align:center;">{{ item.quantity }}</td>
+            <td style="padding:10px 0;text-align:right;">₹{{ item.line_total }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div style="font-size:14px;line-height:1.8;text-align:right;margin-bottom:20px;">
+        <div>Subtotal: ₹{{ order.subtotal }}</div>
+        {% if order.discount_amount > 0 %}
+        <div style="color:#216E4E;">Discount ({{ order.coupon_code }}): -₹{{ order.discount_amount }}</div>
+        {% endif %}
+        <div>Shipping: {% if order.shipping_charge == 0 %}FREE{% else %}₹{{ order.shipping_charge }}{% endif %}</div>
+        <div style="font-size:17px;font-weight:700;color:#153328;">Total: ₹{{ order.total_amount }}</div>
+      </div>
+      <div style="background:#F8F6F1;border-radius:12px;padding:14px;font-size:13px;color:#5A625D;">
+        <strong>Delivery Address:</strong><br />
+        {{ order.shipping_address_snapshot.recipient_name }}<br />
+        {{ order.shipping_address_snapshot.line1 }} {{ order.shipping_address_snapshot.line2 }}<br />
+        {{ order.shipping_address_snapshot.city }}, {{ order.shipping_address_snapshot.state }} - {{ order.shipping_address_snapshot.postal_code }}
+      </div>
+      <hr style="border:none;border-top:1px solid #E6ECE8;margin:24px 0 12px;" />
+      <p style="font-size:12px;color:#7E8681;margin:0;">
+        Need help? Email info@organith.store or call/WhatsApp +91 92581 67128.
+      </p>
+    </div>
+  </body>
+</html>

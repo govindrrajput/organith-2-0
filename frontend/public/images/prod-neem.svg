@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="studio" cx="48%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#F7FBF8"/>
+      <stop offset="55%" stop-color="#E2ECE4"/>
+      <stop offset="100%" stop-color="#C4D6C8"/>
+    </radialGradient>
+    <linearGradient id="neem" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#588A65"/>
+      <stop offset="60%" stop-color="#2E613E"/>
+      <stop offset="100%" stop-color="#193B24"/>
+    </linearGradient>
+    <linearGradient id="bowl" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="50%" stop-color="#EFE8DC"/>
+      <stop offset="100%" stop-color="#D6CCBC"/>
+    </linearGradient>
+    <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+    <filter id="drop" x="-15%" y="-15%" width="130%" height="130%"><feDropShadow dx="0" dy="16" stdDeviation="12" flood-color="#153328" flood-opacity="0.2"/></filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#studio)"/>
+  <path d="M0 600 Q400 578 800 600 L800 800 L0 800 Z" fill="#D9E4DB"/>
+  <!-- Fresh neem leaves -->
+  <g fill="#2E613E" opacity="0.72">
+    <path d="M135 550 Q190 480 245 535 Q190 580 135 550 Z"/>
+    <path d="M565 555 Q620 485 675 540 Q620 585 565 555 Z"/>
+  </g>
+  <ellipse cx="400" cy="612" rx="220" ry="24" fill="#153328" opacity="0.2" filter="url(#blur)"/>
+
+  <g filter="url(#drop)">
+    <path d="M210 448 Q400 245 590 448 Z" fill="url(#neem)"/>
+    <g fill="#A1CCA9" opacity="0.4">
+      <circle cx="370" cy="310" r="3"/><circle cx="430" cy="340" r="3"/><circle cx="330" cy="380" r="2.5"/><circle cx="470" cy="390" r="3"/>
+    </g>
+    <path d="M180 442 Q400 500 620 442 L578 572 Q400 625 222 572 Z" fill="url(#bowl)" stroke="#FFFFFF" stroke-width="3"/>
+    <ellipse cx="400" cy="442" rx="220" ry="30" fill="none" stroke="#C8A96A" stroke-width="3"/>
+  </g>
+
+  <rect x="225" y="640" width="350" height="82" rx="18" fill="#153328" fill-opacity="0.94"/>
+  <text x="400" y="676" font-family="Georgia, serif" font-size="25" font-weight="bold" letter-spacing="2.8" fill="#F8F6F1" text-anchor="middle">NEEM POWDER</text>
+  <text x="400" y="700" font-family="Arial, sans-serif" font-size="11" letter-spacing="2.6" fill="#E3CFA4" text-anchor="middle">AZADIRACHTA INDICA</text>
+</svg>

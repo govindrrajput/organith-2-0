@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="studio" cx="46%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#F7F9FE"/>
+      <stop offset="55%" stop-color="#E3EAF8"/>
+      <stop offset="100%" stop-color="#C8D4EC"/>
+    </radialGradient>
+    <radialGradient id="aura" cx="50%" cy="42%" r="36%">
+      <stop offset="0%" stop-color="#4B74E0" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#4B74E0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5381F2"/>
+      <stop offset="55%" stop-color="#2948A8"/>
+      <stop offset="100%" stop-color="#172866"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.65"/>
+      <stop offset="25%" stop-color="#FFFFFF" stop-opacity="0.1"/>
+      <stop offset="80%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.5"/>
+    </linearGradient>
+    <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+    <filter id="drop" x="-15%" y="-15%" width="130%" height="130%"><feDropShadow dx="0" dy="16" stdDeviation="14" flood-color="#172866" flood-opacity="0.22"/></filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#studio)"/>
+  <ellipse cx="400" cy="390" rx="330" ry="270" fill="url(#aura)"/>
+  <path d="M0 600 Q400 578 800 600 L800 800 L0 800 Z" fill="#DDE4F1"/>
+  <ellipse cx="385" cy="612" rx="195" ry="24" fill="#172866" opacity="0.2" filter="url(#blur)"/>
+
+  <!-- Dried butterfly pea blossoms on table -->
+  <g fill="#2E4FB3" opacity="0.82" transform="translate(150 560)">
+    <ellipse cx="0" cy="0" rx="22" ry="12" transform="rotate(-20)"/>
+    <ellipse cx="26" cy="8" rx="18" ry="10" transform="rotate(25)"/>
+    <circle cx="14" cy="4" r="5" fill="#DCE6FF"/>
+  </g>
+  <g fill="#3E63CF" opacity="0.75" transform="translate(590 575)">
+    <ellipse cx="0" cy="0" rx="20" ry="11" transform="rotate(15)"/>
+    <ellipse cx="-20" cy="8" rx="16" ry="9" transform="rotate(-30)"/>
+  </g>
+
+  <!-- Double-wall glass teacup -->
+  <g filter="url(#drop)">
+    <path d="M530 330 Q625 335 605 445 Q588 520 515 510" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" opacity="0.82"/>
+    <path d="M235 280 L545 280 L505 560 Q390 600 275 560 Z" fill="#FFFFFF" fill-opacity="0.48" stroke="#FFFFFF" stroke-width="5"/>
+    <path d="M256 340 L524 340 L490 544 Q390 580 290 544 Z" fill="url(#tea)"/>
+    <ellipse cx="390" cy="340" rx="134" ry="20" fill="#7CA3FF" opacity="0.72"/>
+    <ellipse cx="390" cy="339" rx="112" ry="13" fill="#A5C0FF" opacity="0.38"/>
+    <path d="M235 280 L545 280 L505 560 Q390 600 275 560 Z" fill="url(#glass)"/>
+    <path d="M278 310 L300 520" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" opacity="0.42"/>
+  </g>
+
+  <rect x="215" y="640" width="370" height="82" rx="18" fill="#FBF8F1" fill-opacity="0.94" stroke="#C8A96A" stroke-width="2"/>
+  <text x="400" y="676" font-family="Georgia, serif" font-size="25" font-weight="bold" letter-spacing="2.5" fill="#153328" text-anchor="middle">APRAJITA BLUE TEA</text>
+  <text x="400" y="700" font-family="Arial, sans-serif" font-size="11" letter-spacing="2.4" fill="#5A625D" text-anchor="middle">BUTTERFLY PEA FLOWER INFUSION</text>
+</svg>

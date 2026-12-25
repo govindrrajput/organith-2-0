@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="studio" cx="50%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#FFFBF5"/>
+      <stop offset="55%" stop-color="#EFE4D7"/>
+      <stop offset="100%" stop-color="#D7C3B0"/>
+    </radialGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9A7838"/>
+      <stop offset="32%" stop-color="#F0DCAC"/>
+      <stop offset="68%" stop-color="#C8A45E"/>
+      <stop offset="100%" stop-color="#7B5C24"/>
+    </linearGradient>
+    <linearGradient id="herb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9F7850"/>
+      <stop offset="100%" stop-color="#5E3E22"/>
+    </linearGradient>
+    <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+    <filter id="drop" x="-15%" y="-15%" width="130%" height="130%"><feDropShadow dx="0" dy="16" stdDeviation="14" flood-color="#4A2B12" flood-opacity="0.24"/></filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#studio)"/>
+  <path d="M0 600 Q400 578 800 600 L800 800 L0 800 Z" fill="#E6D7C7"/>
+
+  <!-- Soft incense wisp -->
+  <path d="M395 290 Q360 225 415 170 Q450 130 400 85" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" opacity="0.5" filter="url(#blur)"/>
+  <ellipse cx="400" cy="610" rx="220" ry="26" fill="#4A2B12" opacity="0.22" filter="url(#blur)"/>
+
+  <g filter="url(#drop)">
+    <!-- Sacred herbal mound -->
+    <path d="M210 430 Q400 265 590 430 Z" fill="url(#herb)"/>
+    <circle cx="340" cy="365" r="22" fill="#7D5635"/>
+    <circle cx="435" cy="350" r="26" fill="#B57E48"/>
+    <circle cx="395" cy="315" r="18" fill="#E0B167"/>
+    <circle cx="480" cy="390" r="16" fill="#8D6137"/>
+    <circle cx="305" cy="400" r="15" fill="#A9743E"/>
+    <circle cx="378" cy="382" r="12" fill="#F2E4C8" opacity="0.8"/>
+
+    <!-- Antique brass urli bowl -->
+    <path d="M165 426 L635 426 L565 568 Q400 612 235 568 Z" fill="url(#brass)"/>
+    <ellipse cx="400" cy="426" rx="235" ry="26" fill="none" stroke="#F6E5B8" stroke-width="6"/>
+  </g>
+
+  <rect x="220" y="640" width="360" height="82" rx="18" fill="#FBF8F1" fill-opacity="0.94" stroke="#C8A96A" stroke-width="2"/>
+  <text x="400" y="676" font-family="Georgia, serif" font-size="25" font-weight="bold" letter-spacing="2.8" fill="#153328" text-anchor="middle">HAWAN SAMAGRI</text>
+  <text x="400" y="700" font-family="Arial, sans-serif" font-size="11" letter-spacing="2.6" fill="#5A625D" text-anchor="middle">SACRED PUJA MIXTURE</text>
+</svg>
