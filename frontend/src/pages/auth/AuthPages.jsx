@@ -11,21 +11,56 @@ export function LoginPage() {
   const queryClient = useQueryClient();
   const setUser = useAppStore((s) => s.setUser);
   const showToast = useAppStore((s) => s.showToast);
+  const [mode, setMode] = useState('password');
   const [form, setForm] = useState({ email: '', password: '' });
+  const [otpSent, setOtpSent] = useState(false);
+  const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e) => {
+  const finishLogin = (user) => {
+    setUser(user);
+    queryClient.invalidateQueries({ queryKey: ['cart'] });
+    showToast('Welcome back!');
+    const isStaff = ['ADMIN', 'MANAGER', 'INVENTORY_MANAGER', 'ORDER_MANAGER'].includes(user.role_code);
+    navigate(isStaff ? '/admin' : '/account');
+  };
+
+  const handlePasswordLogin = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
       const res = await api.post('/auth/login/', form);
-      setUser(res.data.user);
-      queryClient.invalidateQueries({ queryKey: ['cart'] });
-      showToast('Welcome back!');
-      const isStaff = ['ADMIN', 'MANAGER', 'INVENTORY_MANAGER', 'ORDER_MANAGER'].includes(res.data.user.role_code);
-      navigate(isStaff ? '/admin' : '/account');
+      finishLogin(res.data.user);
     } catch (err) {
       showToast(extractErrorMessage(err, 'Invalid email or password'), 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRequestOtp = async (e) => {
+    e.preventDefault();
+    if (!form.email.trim()) return;
+    setLoading(true);
+    try {
+      await api.post('/auth/otp/request/', { email: form.email.trim() });
+      setOtpSent(true);
+      showToast('If eligible, a 6-digit OTP has been sent to your email.');
+    } catch (err) {
+      showToast(extractErrorMessage(err, 'Could not send OTP'), 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const res = await api.post('/auth/otp/verify/', { email: form.email.trim(), otp: otp.trim() });
+      finishLogin(res.data.user);
+    } catch (err) {
+      showToast(extractErrorMessage(err, 'Invalid or expired OTP'), 'error');
     } finally {
       setLoading(false);
     }
@@ -38,23 +73,79 @@ export function LoginPage() {
           <p className="text-xs font-semibold uppercase tracking-widest text-champagne-dark">Welcome Back</p>
           <h1 className="font-display text-4xl font-bold text-forest">Sign In</h1>
         </div>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-forest">Email</label>
-            <input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="input-glass" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-forest">Password</label>
-            <input type="password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="input-glass" />
-          </div>
-          <div className="flex justify-end text-xs">
-            <Link to="/auth/forgot-password" className="font-medium text-forest hover:underline">Forgot password?</Link>
-          </div>
-          <button type="submit" disabled={loading} className="btn-primary w-full">
-            <Lock className="h-4 w-4" />
-            {loading ? 'Signing in...' : 'Sign In'}
+
+        {/* Mode Switcher */}
+        <div className="grid grid-cols-2 gap-1.5 rounded-full border border-forest/10 bg-white/50 p-1 dark:bg-white/5">
+          <button
+            type="button"
+            onClick={() => { setMode('password'); setOtpSent(false); }}
+            className={`rounded-full py-2 text-xs font-semibold transition ${mode === 'password' ? 'bg-forest text-ivory shadow-sm' : 'text-charcoal-muted hover:text-forest'}`}
+          >
+            Password
           </button>
-        </form>
+          <button
+            type="button"
+            onClick={() => setMode('otp')}
+            className={`rounded-full py-2 text-xs font-semibold transition ${mode === 'otp' ? 'bg-forest text-ivory shadow-sm' : 'text-charcoal-muted hover:text-forest'}`}
+          >
+            Email OTP
+          </button>
+        </div>
+
+        {mode === 'password' ? (
+          <form onSubmit={handlePasswordLogin} className="space-y-4">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-forest">Email</label>
+              <input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="input-glass" />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-forest">Password</label>
+              <input type="password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="input-glass" />
+            </div>
+            <div className="flex justify-end text-xs">
+              <Link to="/auth/forgot-password" className="font-medium text-forest hover:underline">Forgot password?</Link>
+            </div>
+            <button type="submit" disabled={loading} className="btn-primary w-full">
+              <Lock className="h-4 w-4" />
+              {loading ? 'Signing in...' : 'Sign In'}
+            </button>
+          </form>
+        ) : !otpSent ? (
+          <form onSubmit={handleRequestOtp} className="space-y-4">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-forest">Email Address</label>
+              <input type="email" required placeholder="you@example.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="input-glass" />
+            </div>
+            <button type="submit" disabled={loading} className="btn-primary w-full">
+              <Mail className="h-4 w-4" />
+              {loading ? 'Sending OTP...' : 'Send 6-Digit OTP'}
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleVerifyOtp} className="space-y-4">
+            <p className="text-center text-xs text-charcoal-muted">
+              Enter the 6-digit code sent to <strong className="text-forest">{form.email}</strong>
+            </p>
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              required
+              placeholder="123456"
+              value={otp}
+              onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              className="input-glass text-center text-xl font-bold tracking-[0.4em] tabular-nums"
+            />
+            <button type="submit" disabled={loading || otp.length !== 6} className="btn-primary w-full">
+              <CheckCircle2 className="h-4 w-4" />
+              {loading ? 'Verifying...' : 'Verify & Sign In'}
+            </button>
+            <button type="button" onClick={handleRequestOtp} className="w-full text-center text-xs font-medium text-forest hover:underline">
+              Resend OTP
+            </button>
+          </form>
+        )}
+
         <p className="text-center text-xs text-charcoal-muted">
           New to Organith?{' '}
           <Link to="/auth/register" className="font-semibold text-forest hover:underline">Create an account</Link>

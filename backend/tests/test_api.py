@@ -187,3 +187,41 @@ def test_cart_shipping_coupon_and_idempotent_order(api_client, seeded_db):
 
     ghee_500.inventory.refresh_from_db()
     assert ghee_500.inventory.stock_quantity == initial_stock - 1
+
+
+def test_email_otp_login_flow(api_client, seeded_db):
+    from django.core import mail
+    import re
+
+    api_client.post(
+        "/api/v1/auth/register/",
+        {
+            "full_name": "Meera Nair",
+            "email": "meera@example.com",
+            "mobile_number": "9876543211",
+            "password": "StrongPassword!123",
+            "confirm_password": "StrongPassword!123",
+            "terms_accepted": True,
+        },
+        format="json",
+    )
+    mail.outbox.clear()
+
+    req = api_client.post("/api/v1/auth/otp/request/", {"email": "meera@example.com"}, format="json")
+    assert req.status_code == 200
+    assert len(mail.outbox) == 1
+    match = re.search(r"\b(\d{6})\b", mail.outbox[0].subject)
+    assert match is not None
+    otp_code = match.group(1)
+
+    bad = api_client.post(
+        "/api/v1/auth/otp/verify/", {"email": "meera@example.com", "otp": "000000"}, format="json"
+    )
+    assert bad.status_code == 401
+
+    good = api_client.post(
+        "/api/v1/auth/otp/verify/", {"email": "meera@example.com", "otp": otp_code}, format="json"
+    )
+    assert good.status_code == 200
+    assert "organith_access" in good.cookies
+

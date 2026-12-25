@@ -176,3 +176,27 @@ class PasswordResetToken(models.Model):
     @property
     def is_valid(self):
         return self.used_at is None and self.expires_at > timezone.now()
+
+
+class LoginOTP(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="login_otps")
+    code_hash = models.CharField(max_length=64, db_index=True)
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    used_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    @classmethod
+    def issue(cls, user, ttl_minutes=10):
+        raw_otp = f"{secrets.randbelow(1_000_000):06d}"
+        cls.objects.filter(user=user, used_at__isnull=True).update(used_at=timezone.now())
+        record = cls.objects.create(
+            user=user,
+            code_hash=hash_token(f"{user.email}:{raw_otp}"),
+            expires_at=timezone.now() + timedelta(minutes=ttl_minutes),
+        )
+        return record, raw_otp
+
+    @property
+    def is_valid(self):
+        return self.used_at is None and self.attempts < 5 and self.expires_at > timezone.now()

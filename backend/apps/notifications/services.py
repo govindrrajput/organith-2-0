@@ -105,6 +105,21 @@ def send_password_reset_email(user, raw_token):
     )
 
 
+def send_login_otp_email(user, raw_otp):
+    return _send_email_now(
+        recipient=user.email,
+        subject=f"{raw_otp} is your Organith sign-in code",
+        template_name="emails/base_email.html",
+        context={
+            "heading": f"Your sign-in OTP: {raw_otp}",
+            "body": "Use this 6-digit single-use verification code to sign in to your Organith account. It expires in 10 minutes. Never share this code with anyone.",
+            "cta_label": "",
+            "cta_url": "",
+        },
+        event_type="LOGIN_OTP",
+    )
+
+
 def send_order_confirmation_email(order):
     return _send_email_now(
         recipient=order.customer_email,

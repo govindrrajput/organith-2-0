@@ -14,13 +14,16 @@ from apps.common.throttling import (
     RegisterRateThrottle,
     ResendVerifyRateThrottle,
 )
+import hmac
+
 from apps.notifications.services import (
+    send_login_otp_email,
     send_password_reset_email,
     send_verification_email,
     send_welcome_email,
 )
 
-from .models import Address, EmailVerification, PasswordResetToken, User, UserProfile, hash_token
+from .models import Address, EmailVerification, LoginOTP, PasswordResetToken, User, UserProfile, hash_token
 from .serializers import (
     AddressSerializer,
     EmailOnlySerializer,
@@ -281,6 +284,67 @@ class ProfileView(views.APIView):
                 setattr(profile, field, data[field])
         profile.save()
         return Response(UserSerializer(user).data)
+
+
+class RequestLoginOTPView(views.APIView):
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [LoginRateThrottle]
+
+    def post(self, request):
+        serializer = EmailOnlySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data["email"]
+        user = User.objects.filter(email=email, is_active=True).first()
+        if user:
+            _, raw_otp = LoginOTP.issue(user)
+            send_login_otp_email(user, raw_otp)
+            log_audit(user, "LOGIN_OTP_REQUESTED", "User", user.id, {}, request)
+        return Response(
+            {"message": "If an account exists for this email, a 6-digit OTP has been sent to your inbox."}
+        )
+
+
+class VerifyLoginOTPView(views.APIView):
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [LoginRateThrottle]
+
+    def post(self, request):
+        email = str(request.data.get("email", "")).strip().lower()
+        otp = str(request.data.get("otp", "")).strip()
+        if not email or len(otp) != 6 or not otp.isdigit():
+            return Response(
+                {"error": True, "message": "Please enter a valid email and 6-digit OTP."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        user = User.objects.filter(email=email, is_active=True).first()
+        if not user:
+            return Response({"error": True, "message": "Invalid or expired OTP."}, status=status.HTTP_401_UNAUTHORIZED)
+
+        record = LoginOTP.objects.filter(user=user, used_at__isnull=True).order_by("-created_at").first()
+        if not record or not record.is_valid:
+            return Response({"error": True, "message": "Invalid or expired OTP."}, status=status.HTTP_401_UNAUTHORIZED)
+
+        expected = hash_token(f"{user.email}:{otp}")
+        if not hmac.compare_digest(record.code_hash, expected):
+            record.attempts += 1
+            record.save(update_fields=["attempts"])
+            return Response({"error": True, "message": "Invalid OTP. Please try again."}, status=status.HTTP_401_UNAUTHORIZED)
+
+        record.used_at = timezone.now()
+        record.save(update_fields=["used_at"])
+        if not user.is_email_verified:
+            user.is_email_verified = True
+            user.save(update_fields=["is_email_verified"])
+
+        refresh = RefreshToken.for_user(user)
+        session_key = request.headers.get("X-Session-Key") or request.data.get("session_key")
+        if session_key:
+            merge_guest_cart_into_user(session_key, user)
+
+        log_audit(user, "USER_LOGIN_OTP", "User", user.id, {}, request)
+        response = Response({"user": UserSerializer(user).data, "message": "Signed in successfully."})
+        set_auth_cookies(response, str(refresh.access_token), str(refresh))
+        return response
 
 
 class AddressListCreateView(generics.ListCreateAPIView):
