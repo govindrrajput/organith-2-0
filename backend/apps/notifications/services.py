@@ -1,6 +1,7 @@
 import json
 import logging
 import threading
+import urllib.error
 import urllib.request
 
 from django.conf import settings
@@ -33,11 +34,16 @@ def _deliver_email(log_id, recipient, subject, html_body, text_body, event_type)
                 headers={
                     "Authorization": f"Bearer {resend_key}",
                     "Content-Type": "application/json",
+                    "User-Agent": "OrganithStore/1.0",
                 },
                 method="POST",
             )
-            with urllib.request.urlopen(req, timeout=8) as resp:
-                resp.read()
+            try:
+                with urllib.request.urlopen(req, timeout=10) as resp:
+                    resp.read()
+            except urllib.error.HTTPError as http_err:
+                body = http_err.read().decode("utf-8", errors="replace")[:300]
+                raise RuntimeError(f"Resend HTTP {http_err.code}: {body}") from http_err
         else:
             msg = EmailMultiAlternatives(
                 subject=subject,
