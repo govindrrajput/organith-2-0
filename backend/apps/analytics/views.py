@@ -396,7 +396,7 @@ class AdminLogsAndMessagesView(views.APIView):
                     AuditLog.objects.values("id", "action", "resource_type", "resource_id", "ip_address", "created_at")[:40]
                 ),
                 "email_logs": list(
-                    EmailLog.objects.values("id", "recipient", "subject", "event_type", "status", "created_at")[:40]
+                    EmailLog.objects.values("id", "recipient", "subject", "event_type", "status", "error_message", "created_at")[:40]
                 ),
                 "contact_messages": list(
                     ContactMessage.objects.values("id", "name", "email", "subject", "message", "is_resolved", "created_at")[:40]
