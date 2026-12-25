@@ -1,4 +1,7 @@
+import json
 import logging
+import threading
+import urllib.request
 
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
@@ -11,11 +14,51 @@ from .models import EmailLog
 logger = logging.getLogger(__name__)
 
 
+def _deliver_email(log_id, recipient, subject, html_body, text_body, event_type):
+    try:
+        resend_key = getattr(settings, "RESEND_API_KEY", "").strip()
+        if resend_key:
+            payload = json.dumps(
+                {
+                    "from": settings.DEFAULT_FROM_EMAIL,
+                    "to": [recipient],
+                    "subject": subject,
+                    "html": html_body,
+                    "text": text_body,
+                }
+            ).encode("utf-8")
+            req = urllib.request.Request(
+                "https://api.resend.com/emails",
+                data=payload,
+                headers={
+                    "Authorization": f"Bearer {resend_key}",
+                    "Content-Type": "application/json",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                resp.read()
+        else:
+            msg = EmailMultiAlternatives(
+                subject=subject,
+                body=text_body,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                to=[recipient],
+            )
+            msg.attach_alternative(html_body, "text/html")
+            msg.send(fail_silently=False)
+
+        EmailLog.objects.filter(pk=log_id).update(status="SENT", sent_at=timezone.now(), error_message="")
+    except Exception as exc:
+        logger.warning("Email delivery failed (%s -> %s): %s", event_type, recipient, exc)
+        EmailLog.objects.filter(pk=log_id).update(status="FAILED", error_message=str(exc)[:500])
+
+
 def _send_email_now(recipient, subject, template_name, context, event_type, idempotency_key=None):
     if idempotency_key and EmailLog.objects.filter(idempotency_key=idempotency_key, status="SENT").exists():
         return None
 
-    log, created = EmailLog.objects.get_or_create(
+    log, _ = EmailLog.objects.get_or_create(
         idempotency_key=idempotency_key,
         defaults={
             "recipient": recipient,
@@ -38,22 +81,24 @@ def _send_email_now(recipient, subject, template_name, context, event_type, idem
     try:
         html_body = render_to_string(template_name, context)
         text_body = strip_tags(html_body)
-        msg = EmailMultiAlternatives(
-            subject=subject,
-            body=text_body,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            to=[recipient],
-        )
-        msg.attach_alternative(html_body, "text/html")
-        msg.send(fail_silently=False)
-        log.status = "SENT"
-        log.sent_at = timezone.now()
-        log.save(update_fields=["status", "sent_at"])
     except Exception as exc:
-        logger.warning("Email delivery failed (%s -> %s): %s", event_type, recipient, exc)
         log.status = "FAILED"
         log.error_message = str(exc)[:500]
         log.save(update_fields=["status", "error_message"])
+        return log
+
+    # In tests/eager mode run synchronously; in live web requests send in a background thread so API never hangs.
+    if getattr(settings, "CELERY_TASK_ALWAYS_EAGER", False) and settings.EMAIL_BACKEND.endswith("locmem.EmailBackend"):
+        _deliver_email(log.id, recipient, subject, html_body, text_body, event_type)
+        log.refresh_from_db()
+        return log
+
+    t = threading.Thread(
+        target=_deliver_email,
+        args=(log.id, recipient, subject, html_body, text_body, event_type),
+        daemon=True,
+    )
+    t.start()
     return log
 
 
