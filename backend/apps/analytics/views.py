@@ -390,8 +390,17 @@ class AdminLogsAndMessagesView(views.APIView):
     permission_classes = [IsStaffManagementRole]
 
     def get(self, request):
+        from django.conf import settings
+
         return Response(
             {
+                "email_config": {
+                    "backend": settings.EMAIL_BACKEND,
+                    "host": settings.EMAIL_HOST,
+                    "port": settings.EMAIL_PORT,
+                    "user_set": bool(settings.EMAIL_HOST_USER),
+                    "pass_set": bool(settings.EMAIL_HOST_PASSWORD),
+                },
                 "audit_logs": list(
                     AuditLog.objects.values("id", "action", "resource_type", "resource_id", "ip_address", "created_at")[:40]
                 ),
